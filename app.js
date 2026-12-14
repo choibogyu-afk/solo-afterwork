@@ -238,6 +238,18 @@
       '</div>';
   }
 
+  function pickWeighted(list) {
+    // 남은 시간을 더 채우는 코스에 가중치 (30분 코스보다 2시간 코스가 4배 자주)
+    var weights = list.map(function (s) { return Math.max(1, Math.min(Number(s.minutes) || 30, state.time)); });
+    var total = weights.reduce(function (a, b) { return a + b; }, 0);
+    var r = Math.random() * total;
+    for (var i = 0; i < list.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return list[i];
+    }
+    return list[list.length - 1];
+  }
+
   function roll() {
     var cands = candidates();
     var box = $('#pickResult');
@@ -275,7 +287,7 @@
 
       var pool = cands.filter(function (s) { return s.id !== state.lastPick; });
       if (!pool.length) pool = cands;
-      var pick = pool[Math.floor(Math.random() * pool.length)];
+      var pick = pickWeighted(pool);
       state.lastPick = pick.id;
       renderPick(pick);
       box.classList.remove('rolling');
